@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In | Smart Attendance Dashboard</title>
+  <link rel="stylesheet" href="/css/variables.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/layout.css" />
+</head>
+<body>
+  <main class="auth-page">
+    <section class="auth-card">
+      <div class="auth-brand">
+        <h1>Smart Attendance Dashboard</h1>
+        <p>College Attendance Management System</p>
+      </div>
+
+      <div id="loginAlert" class="alert hidden"></div>
+
+      <form id="loginForm" novalidate>
+        <fieldset class="role-selector-group">
+          <legend class="form-label">Select Login Role</legend>
+          <div class="role-selector-grid">
+            <div class="role-option">
+              <input type="radio" id="roleStudent" name="loginRole" value="student" />
+              <label class="role-option-label" for="roleStudent">Student Login</label>
+            </div>
+            <div class="role-option">
+              <input type="radio" id="roleFaculty" name="loginRole" value="faculty" />
+              <label class="role-option-label" for="roleFaculty">Faculty Login</label>
+            </div>
+            <div class="role-option">
+              <input type="radio" id="roleAdmin" name="loginRole" value="admin" />
+              <label class="role-option-label" for="roleAdmin">Admin Login</label>
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="form-group mb-3">
+          <label class="form-label" for="email">Email Address</label>
+          <input
+            class="form-control"
+            type="email"
+            id="email"
+            name="email"
+            placeholder="name@college.edu"
+            autocomplete="email"
+            required
+          />
+        </div>
+
+        <div class="form-group mb-4">
+          <label class="form-label" for="password">Password</label>
+          <div class="password-input-wrap">
+            <input
+              class="form-control"
+              type="password"
+              id="password"
+              name="password"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+              required
+            />
+            <button
+              type="button"
+              id="togglePasswordBtn"
+              class="password-toggle-btn"
+              aria-label="Show password"
+              aria-pressed="false"
+            >
+              <svg id="eyeIconShow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <svg id="eyeIconHide" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button id="loginSubmitBtn" class="btn btn-primary" type="submit" style="width: 100%;">
+          Sign In
+        </button>
+      </form>
+
+      <div id="demoStudentBox" class="auth-demo-box hidden" aria-label="Demo Student Login Credentials">
+        <div class="auth-demo-title">Demo Student Login Credentials</div>
+        <ul class="auth-demo-list">
+          <li class="auth-demo-item">
+            <span>Aarav Patel</span>
+            <code>aarav.patel@college.edu</code>
+          </li>
+          <li class="auth-demo-item">
+            <span>Diya Krishnan</span>
+            <code>diya.krishnan@college.edu</code>
+          </li>
+          <li class="auth-demo-item">
+            <span>Rohan Kulkarni</span>
+            <code>rohan.kulkarni@college.edu</code>
+          </li>
+          <li class="auth-demo-item">
+            <span>Sneha Gupta</span>
+            <code>sneha.gupta@college.edu</code>
+          </li>
+          <li class="auth-demo-item">
+            <span>Vikram Singh</span>
+            <code>vikram.singh@college.edu</code>
+          </li>
+          <li class="auth-demo-item">
+            <span>Priya Menon</span>
+            <code>priya.menon@college.edu</code>
+          </li>
+        </ul>
+        <div class="auth-demo-password">
+          Shared Password: <code>Student@2026</code>
+        </div>
+        <p class="auth-demo-note">For demonstration purposes only.</p>
+      </div>
+
+      <div id="demoFacultyBox" class="auth-demo-box hidden" aria-label="Demo Faculty Login Credentials">
+        <div class="auth-demo-title">Demo Faculty Login Credentials</div>
+        <ul class="auth-demo-list">
+          <li class="auth-demo-item">
+            <span>Dr. Ananya Sharma</span>
+            <code>ananya.sharma@college.edu</code>
+          </li>
+          <li class="auth-demo-item">
+            <span>Prof. Rajesh Verma</span>
+            <code>rajesh.verma@college.edu</code>
+          </li>
+          <li class="auth-demo-item">
+            <span>Dr. Meera Nair</span>
+            <code>meera.nair@college.edu</code>
+          </li>
+        </ul>
+        <div class="auth-demo-password">
+          Shared Password: <code>Faculty@2026</code>
+        </div>
+        <p class="auth-demo-note">For demonstration purposes only.</p>
+      </div>
+
+      <div id="demoAdminBox" class="auth-demo-box hidden" aria-label="Demo Admin Login Credentials">
+        <div class="auth-demo-title">Demo Admin Login Credentials</div>
+        <ul class="auth-demo-list">
+          <li class="auth-demo-item">
+            <span>Email</span>
+            <code>admin@college.edu</code>
+          </li>
+        </ul>
+        <div class="auth-demo-password">
+          Password: <code>Admin@2026</code>
+        </div>
+        <p class="auth-demo-note">For demonstration purposes only.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/utils.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/auth.js"></script>
+</body>
+</html>

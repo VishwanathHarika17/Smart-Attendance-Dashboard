@@ -1,14 +1,18 @@
-# VS Code settings
-.vscode/
+# Dependencies
+node_modules/
 
-# Backup project folder
-zipfileWT/
+# Environment variables
+.env
+.env.local
+.env.*.local
 
-# Windows files
+# Logs and runtime files
+logs/
+*.log
+npm-debug.log*
+
+# OS and editor files
 .DS_Store
 Thumbs.db
-desktop.ini
-
-# Temporary files
-*.tmp
-*.log
+.vscode/
+.idea/

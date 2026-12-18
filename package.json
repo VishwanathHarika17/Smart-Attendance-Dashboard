@@ -1,0 +1,30 @@
+{
+  "name": "smart-attendance-dashboard",
+  "version": "1.0.0",
+  "description": "Full-stack college attendance management system with Admin, Faculty, and Student dashboards.",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "nodemon backend/server.js",
+    "db:test": "node backend/config/testConnection.js"
+  },
+  "keywords": [
+    "attendance",
+    "college",
+    "express",
+    "mysql2",
+    "chartjs"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "mysql2": "^3.14.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.9"
+  }
+}

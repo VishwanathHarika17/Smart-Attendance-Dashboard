@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Dashboard | Smart Attendance Dashboard</title>
+  <link rel="stylesheet" href="/css/variables.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/layout.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <span class="sidebar-title">Smart Attendance</span>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-section="overview" data-title="Student Overview">Overview</button>
+        <button class="nav-item" data-section="courses" data-title="Course Breakdown">Courses</button>
+        <button class="nav-item" data-section="history" data-title="Attendance Log">Attendance Log</button>
+        <button class="nav-item" data-section="leaves" data-title="Leave Requests">Leave Requests</button>
+        <button class="nav-item" data-section="announcements" data-title="Announcements">Announcements</button>
+        <button class="nav-item" data-section="notifications" data-title="Notifications">
+          Notifications
+          <span id="sidebarNotifCount" class="badge badge-danger hidden" style="margin-left: auto;">0</span>
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <div id="sidebarUserInfo">Student Portal</div>
+      </div>
+    </aside>
+
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menuToggleBtn" class="menu-toggle" type="button" aria-label="Toggle Menu">Menu</button>
+          <h1 id="pageTitle">Student Overview</h1>
+        </div>
+        <div class="topbar-right">
+          <button id="topbarNotifBtn" class="btn btn-secondary btn-sm" type="button">
+            Notifications
+            <span id="topbarNotifCount" class="badge badge-danger hidden">0</span>
+          </button>
+          <div class="user-pill">
+            <span id="headerUserName" class="font-medium">-</span>
+            <span id="headerUserRole" class="badge badge-primary">student</span>
+          </div>
+          <button id="openPasswordModalBtn" class="btn btn-secondary btn-sm" type="button">Password</button>
+          <button id="logoutBtn" class="btn btn-secondary btn-sm" type="button">Logout</button>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <div id="globalAlert" class="alert hidden"></div>
+
+        <!-- Section: Overview -->
+        <section id="section-overview" class="dashboard-section">
+          <div id="studentAttendanceWarning" class="alert alert-warning hidden"></div>
+          <div id="studentStatsGrid" class="stats-grid"></div>
+
+          <div class="charts-grid">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Course-wise Attendance (%)</h2>
+              </div>
+              <div class="card-body">
+                <div class="chart-box"><canvas id="studentSubjectChart"></canvas></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Attendance Status Distribution</h2>
+              </div>
+              <div class="card-body">
+                <div class="chart-box"><canvas id="studentStatusChart"></canvas></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Recent Classes</h2>
+            </div>
+            <div class="card-body">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Course</th>
+                      <th>Faculty</th>
+                      <th>Status</th>
+                      <th>Remarks</th>
+                    </tr>
+                  </thead>
+                  <tbody id="studentRecentBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section: Course Breakdown -->
+        <section id="section-courses" class="dashboard-section hidden">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Course-wise Attendance Summary</h2>
+            </div>
+            <div class="card-body">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Code</th>
+                      <th>Course</th>
+                      <th>Faculty</th>
+                      <th>Conducted</th>
+                      <th>Present</th>
+                      <th>Late</th>
+                      <th>Absent</th>
+                      <th>Attendance %</th>
+                      <th>Standing</th>
+                    </tr>
+                  </thead>
+                  <tbody id="studentCoursesBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section: Attendance Log -->
+        <section id="section-history" class="dashboard-section hidden">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Detailed Attendance Log</h2>
+            </div>
+            <div class="card-body">
+              <div class="toolbar">
+                <div class="form-group">
+                  <label class="form-label" for="logCourseFilter">Course</label>
+                  <select class="form-control" id="logCourseFilter"></select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="logStatusFilter">Status</label>
+                  <select class="form-control" id="logStatusFilter">
+                    <option value="">All Statuses</option>
+                    <option value="Present">Present</option>
+                    <option value="Late">Late</option>
+                    <option value="Absent">Absent</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="logStartDate">From Date</label>
+                  <input class="form-control" type="date" id="logStartDate" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="logEndDate">To Date</label>
+                  <input class="form-control" type="date" id="logEndDate" />
+                </div>
+                <button type="button" id="filterLogBtn" class="btn btn-secondary">Apply Filters</button>
+              </div>
+
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Course</th>
+                      <th>Faculty</th>
+                      <th>Status</th>
+                      <th>Remarks</th>
+                    </tr>
+                  </thead>
+                  <tbody id="studentLogBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section: Leave Requests -->
+        <section id="section-leaves" class="dashboard-section hidden">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Submit Leave Request</h2>
+            </div>
+            <div class="card-body">
+              <div id="leaveFormAlert" class="alert hidden"></div>
+              <form id="leaveRequestForm">
+                <div class="form-grid mb-3">
+                  <div class="form-group">
+                    <label class="form-label" for="leaveStartDate">Start Date</label>
+                    <input class="form-control" type="date" id="leaveStartDate" name="startDate" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="leaveEndDate">End Date</label>
+                    <input class="form-control" type="date" id="leaveEndDate" name="endDate" required />
+                  </div>
+                </div>
+                <div class="form-group mb-3">
+                  <label class="form-label" for="leaveReason">Reason (min 3 characters)</label>
+                  <textarea
+                    class="form-control"
+                    id="leaveReason"
+                    name="reason"
+                    rows="3"
+                    placeholder="Provide reason for absence..."
+                    required
+                  ></textarea>
+                </div>
+                <button id="submitLeaveBtn" type="submit" class="btn btn-primary">Submit Request</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">My Leave Request History</h2>
+            </div>
+            <div class="card-body">
+              <div class="toolbar">
+                <div class="form-group">
+                  <label class="form-label" for="leaveStatusFilter">Status</label>
+                  <select class="form-control" id="leaveStatusFilter">
+                    <option value="">All Statuses</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Approved">Approved</option>
+                    <option value="Rejected">Rejected</option>
+                  </select>
+                </div>
+                <button type="button" id="filterLeavesBtn" class="btn btn-secondary">Filter</button>
+              </div>
+
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>From</th>
+                      <th>To</th>
+                      <th>Reason</th>
+                      <th>Status</th>
+                      <th>Reviewed By</th>
+                      <th>Submitted</th>
+                    </tr>
+                  </thead>
+                  <tbody id="studentLeavesBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section: Announcements -->
+        <section id="section-announcements" class="dashboard-section hidden">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Announcements</h2>
+            </div>
+            <div class="card-body">
+              <div class="toolbar">
+                <div class="form-group">
+                  <label class="form-label" for="announcementTargetFilter">Audience</label>
+                  <select class="form-control" id="announcementTargetFilter">
+                    <option value="">All Relevant</option>
+                    <option value="all">All Users</option>
+                    <option value="student">Students Only</option>
+                  </select>
+                </div>
+                <button type="button" id="filterAnnouncementsBtn" class="btn btn-secondary">Filter</button>
+              </div>
+
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Title</th>
+                      <th>Message</th>
+                      <th>Audience</th>
+                      <th>Posted By</th>
+                    </tr>
+                  </thead>
+                  <tbody id="studentAnnouncementsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section: Notifications -->
+        <section id="section-notifications" class="dashboard-section hidden">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Notifications</h2>
+              <div class="actions-row">
+                <button type="button" id="markAllReadBtn" class="btn btn-secondary btn-sm">Mark All Read</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="toolbar">
+                <div class="form-group">
+                  <label class="form-label" for="notifUnreadFilter">View</label>
+                  <select class="form-control" id="notifUnreadFilter">
+                    <option value="">All Notifications</option>
+                    <option value="true">Unread Only</option>
+                  </select>
+                </div>
+                <button type="button" id="filterNotificationsBtn" class="btn btn-secondary">Refresh</button>
+              </div>
+
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Message</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="studentNotificationsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Change Password Modal -->
+  <div id="passwordModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="card-title">Change Password</h3>
+        <button type="button" class="btn btn-secondary btn-sm" data-close-password-modal>Close</button>
+      </div>
+      <form id="changePasswordForm">
+        <div class="modal-body">
+          <div id="passwordModalAlert" class="alert hidden"></div>
+          <div class="form-group mb-3">
+            <label class="form-label" for="currentPassword">Current Password</label>
+            <input class="form-control" type="password" id="currentPassword" name="currentPassword" required />
+          </div>
+          <div class="form-group mb-3">
+            <label class="form-label" for="newPassword">New Password (min 8 chars)</label>
+            <input class="form-control" type="password" id="newPassword" name="newPassword" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="confirmPassword">Confirm New Password</label>
+            <input class="form-control" type="password" id="confirmPassword" name="confirmPassword" required />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-password-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary">Update Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/utils.js"></script>
+  <script src="/js/charts.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/student.js"></script>
+</body>
+</html>

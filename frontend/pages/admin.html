@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard | Smart Attendance Dashboard</title>
+  <link rel="stylesheet" href="/css/variables.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/layout.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <span class="sidebar-title">Smart Attendance</span>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-section="overview" data-title="Admin Overview">Overview</button>
+        <button class="nav-item" data-section="departments" data-title="Departments">Departments</button>
+        <button class="nav-item" data-section="users" data-title="Users &amp; Roles">Users</button>
+        <button class="nav-item" data-section="subjects" data-title="Courses &amp; Enrollments">Courses &amp; Enrollments</button>
+        <button class="nav-item" data-section="reports" data-title="Attendance Reports">Reports &amp; Export</button>
+        <button class="nav-item" data-section="leaves" data-title="Leave Requests">Leave Requests</button>
+        <button class="nav-item" data-section="announcements" data-title="Announcements">Announcements</button>
+        <button class="nav-item" data-section="notifications" data-title="Notifications">
+          Notifications
+          <span id="sidebarNotifCount" class="badge badge-danger hidden" style="margin-left: auto;">0</span>
+        </button>
+        <button class="nav-item" data-section="settings" data-title="Attendance Settings">Settings</button>
+      </nav>
+      <div class="sidebar-footer">
+        <div id="sidebarUserInfo">Admin Portal</div>
+      </div>
+    </aside>
+
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menuToggleBtn" class="menu-toggle" type="button" aria-label="Toggle Menu">Menu</button>
+          <h1 id="pageTitle">Admin Overview</h1>
+        </div>
+        <div class="topbar-right">
+          <button id="topbarNotifBtn" class="btn btn-secondary btn-sm" type="button">
+            Notifications
+            <span id="topbarNotifCount" class="badge badge-danger hidden">0</span>
+          </button>
+          <div class="user-pill">
+            <span id="headerUserName" class="font-medium">-</span>
+            <span id="headerUserRole" class="badge badge-primary">admin</span>
+          </div>
+          <button id="openPasswordModalBtn" class="btn btn-secondary btn-sm" type="button">Password</button>
+          <button id="logoutBtn" class="btn btn-secondary btn-sm" type="button">Logout</button>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <div id="globalAlert" class="alert hidden"></div>
+
+        <!-- Section: Overview -->
+        <section id="section-overview" class="dashboard-section">
+          <div id="adminStatsGrid" class="stats-grid"></div>
+
+          <div class="charts-grid">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Department-wise Attendance (%)</h2>
+              </div>
+              <div class="card-body">
+                <div class="chart-box"><canvas id="deptAttendanceChart"></canvas></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Recent Session Attendance Trend (%)</h2>
+              </div>
+              <div class="card-body">
+                <div class="chart-box"><canvas id="dailyTrendChart"></canvas></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Recent Attendance Sessions</h2>
+            </div>
+            <div class="card-body">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Course</th>
+                      <th>Faculty</th>
+                      <th>Present</th>
+                      <th>Late</th>
+                      <th>Absent</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recentSessionsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section: Departments (Directory) -->
+        <section id="section-departments" class="dashboard-section hidden">
+          <div id="addDepartmentCard" class="card hidden">
+            <div class="card-header">
+              <h2 class="card-title">Add Department</h2>
+            </div>
+            <div class="card-body">
+              <form id="addDepartmentForm" class="form-grid">
+                <div class="form-group">
+                  <label class="form-label" for="newDeptName">Department Name</label>
+                  <input class="form-control" id="newDeptName" placeholder="e.g. Information Technology" required />
+                </div>
+                <div class="form-group" style="justify-content: flex-end;">
+                  <div class="actions-row">
+                    <button type="submit" id="saveDeptBtn" class="btn btn-primary">Save Department</button>
+                    <button type="button" id="cancelAddDeptBtn" class="btn btn-secondary">Cancel</button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Department Directory</h2>
+              <div class="actions-row">
+                <button type="button" id="toggleAddDeptBtn" class="btn btn-primary btn-sm">Add Department</button>
+                <button type="button" id="refreshDeptDirectoryBtn" class="btn btn-secondary btn-sm">Refresh</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <p class="text-sm text-muted mb-3">
+                View saved departments along with active student, faculty, and course counts.
+              </p>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Department</th>
+                      <th>Students</th>
+                      <th>Faculty</th>
+                      <th>Courses</th>
+                    </tr>
+                  </thead>
+                  <tbody id="departmentsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section: Users -->
+        <section id="section-users" class="dashboard-section hidden">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title" id="userFormTitle">Add User</h2>
+            </div>
+            <div class="card-body">
+              <form id="userForm" class="form-grid">
+                <input type="hidden" id="userId" />
+                <div class="form-group">
+                  <label class="form-label" for="userFullName">Full Name</label>
+                  <input class="form-control" id="userFullName" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="userEmail">Email</label>
+                  <input class="form-control" type="email" id="userEmail" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="userRole">Role</label>
+                  <select class="form-control" id="userRole" required>
+                    <option value="student">Student</option>
+                    <option value="faculty">Faculty</option>
+                    <option value="admin">Admin</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="userIdentifier">Roll No / Employee ID</label>
+                  <input class="form-control" id="userIdentifier" placeholder="e.g. CS2024010" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="userDepartment">Department</label>
+                  <select class="form-control" id="userDepartment"></select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="userSemester">Semester (Students)</label>
+                  <input class="form-control" type="number" min="1" max="12" id="userSemester" placeholder="1 - 12" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="userPassword">Password <span id="passwordHint" class="text-muted">(min 8 chars)</span></label>
+                  <input class="form-control" type="password" id="userPassword" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="userActive">Account Status</label>
+                  <select class="form-control" id="userActive">
+                    <option value="1">Active</option>
+                    <option value="0">Inactive</option>
+                  </select>
+                </div>
+                <div class="form-group" style="justify-content: flex-end;">
+                  <div class="actions-row">
+                    <button type="submit" class="btn btn-primary">Save User</button>
+                    <button type="button" id="cancelUserEditBtn" class="btn btn-secondary hidden">Cancel</button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Registered Users</h2>
+            </div>
+            <div class="card-body">
+              <div class="toolbar">
+                <div class="form-group">
+                  <label class="form-label" for="filterUserRole">Role</label>
+                  <select class="form-control" id="filterUserRole">
+                    <option value="">All Roles</option>
+                    <option value="student">Student</option>
+                    <option value="faculty">Faculty</option>
+                    <option value="admin">Admin</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="filterUserDept">Department</label>
+                  <select class="form-control" id="filterUserDept"></select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="filterUserSearch">Search</label>
+                  <input class="form-control" id="filterUserSearch" placeholder="Name, email, or ID" />
+                </div>
+                <button type="button" id="applyUserFilterBtn" class="btn btn-secondary">Filter</button>
+              </div>
+
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>ID / Roll No</th>
+                      <th>Name</th>
+                      <th>Email</th>
+                      <th>Role</th>
+                      <th>Department</th>
+                      <th>Sem</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="usersBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section: Courses & Enrollments -->
+        <section id="section-subjects" class="dashboard-section hidden">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title" id="subjectFormTitle">Add Course</h2>
+            </div>
+            <div class="card-body">
+              <form id="subjectForm" class="form-grid">
+                <input type="hidden" id="subjectId" />
+                <div class="form-group">
+                  <label class="form-label" for="subjectCode">Course Code</label>
+                  <input class="form-control" id="subjectCode" placeholder="e.g. CS501" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="subjectName">Course Name</label>
+                  <input class="form-control" id="subjectName" placeholder="e.g. Software Engineering" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="subjectDepartment">Department</label>
+                  <select class="form-control" id="subjectDepartment" required></select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="subjectSemester">Semester</label>
+                  <input class="form-control" type="number" min="1" max="12" id="subjectSemester" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="subjectAcademicYear">Academic Year</label>
+                  <input class="form-control" id="subjectAcademicYear" placeholder="e.g. 2026-2027" required />
+                </div>
+                <div class="form-group" style="justify-content: flex-end;">
+                  <div class="actions-row">
+                    <button type="submit" class="btn btn-primary">Save Course</button>
+                    <button type="button" id="cancelSubjectEditBtn" class="btn btn-secondary hidden">Cancel</button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Courses</h2>
+            </div>
+            <div class="card-body">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Code</th>
+                      <th>Name</th>
+                      <th>Department</th>
+                      <th>Semester</th>
+                      <th>Academic Year</th>
+                      <th>Faculty</th>
+                      <th>Enrolled</th>
+                      <th>Sessions</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="subjectsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section: Reports -->
+        <section id="section-reports" class="dashboard-section hidden">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Attendance Reports</h2>
+              <button type="button" id="exportAdminCsvBtn" class="btn btn-primary btn-sm">Export CSV</button>
+            </div>
+            <div class="card-body">
+              <div class="toolbar">
+                <div class="form-group">
+                  <label class="form-label" for="reportDept">Department</label>
+                  <select class="form-control" id="reportDept"></select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="reportSubject">Subject</label>
+                  <select class="form-control" id="reportSubject"></select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="reportStartDate">From Date</label>
+                  <input class="form-control" type="date" id="reportStartDate" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="reportEndDate">To Date</label>
+                  <input class="form-control" type="date" id="reportEndDate" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="reportSearch">Search</label>
+                  <input class="form-control" id="reportSearch" placeholder="Roll No / Student / Subject" />
+                </div>
+                <button type="button" id="applyReportFilterBtn" class="btn btn-secondary">Generate Report</button>
+              </div>
+
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Roll No</th>
+                      <th>Student</th>
+                      <th>Dept / Sem</th>
+                      <th>Subject</th>
+                      <th>Classes</th>
+                      <th>Present</th>
+                      <th>Late</th>
+                      <th>Absent</th>
+                      <th>Attendance %</th>
+                      <th>Standing</th>
+                    </tr>
+                  </thead>
+                  <tbody id="reportsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section: Leave Requests -->
+        <section id="section-leaves" class="dashboard-section hidden">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Student Leave Requests</h2>
+            </div>
+            <div class="card-body">
+              <div class="toolbar">
+                <div class="form-group">
+                  <label class="form-label" for="adminLeaveStatusFilter">Status</label>
+                  <select class="form-control" id="adminLeaveStatusFilter">
+                    <option value="">All Statuses</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Approved">Approved</option>
+                    <option value="Rejected">Rejected</option>
+                  </select>
+                </div>
+                <button type="button" id="filterAdminLeavesBtn" class="btn btn-secondary">Filter</button>
+              </div>
+
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Roll No</th>
+                      <th>Student</th>
+                      <th>Department</th>
+                      <th>From</th>
+                      <th>To</th>
+                      <th>Reason</th>
+                      <th>Status</th>
+                      <th>Reviewed By</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adminLeavesBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section: Announcements -->
+        <section id="section-announcements" class="dashboard-section hidden">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Create Announcement</h2>
+            </div>
+            <div class="card-body">
+              <div id="adminAnnouncementAlert" class="alert hidden"></div>
+              <form id="adminAnnouncementForm">
+                <div class="form-grid mb-3">
+                  <div class="form-group">
+                    <label class="form-label" for="adminAnnTitle">Title</label>
+                    <input class="form-control" id="adminAnnTitle" placeholder="Announcement title" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="adminAnnTarget">Target Audience</label>
+                    <select class="form-control" id="adminAnnTarget" required>
+                      <option value="all">All Users</option>
+                      <option value="student">Students</option>
+                      <option value="faculty">Faculty</option>
+                      <option value="admin">Admins</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group mb-3">
+                  <label class="form-label" for="adminAnnMessage">Message</label>
+                  <textarea
+                    class="form-control"
+                    id="adminAnnMessage"
+                    rows="3"
+                    placeholder="Write announcement details..."
+                    required
+                  ></textarea>
+                </div>
+                <button type="submit" id="publishAdminAnnBtn" class="btn btn-primary">Publish Announcement</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Published Announcements</h2>
+            </div>
+            <div class="card-body">
+              <div class="toolbar">
+                <div class="form-group">
+                  <label class="form-label" for="adminAnnFilter">Filter Audience</label>
+                  <select class="form-control" id="adminAnnFilter">
+                    <option value="">All Audiences</option>
+                    <option value="all">All Users</option>
+                    <option value="student">Students</option>
+                    <option value="faculty">Faculty</option>
+                    <option value="admin">Admins</option>
+                  </select>
+                </div>
+                <button type="button" id="filterAdminAnnBtn" class="btn btn-secondary">Filter</button>
+              </div>
+
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Title</th>
+                      <th>Message</th>
+                      <th>Audience</th>
+                      <th>Posted By</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adminAnnouncementsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section: Notifications -->
+        <section id="section-notifications" class="dashboard-section hidden">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Notifications</h2>
+              <button type="button" id="adminMarkAllReadBtn" class="btn btn-secondary btn-sm">Mark All Read</button>
+            </div>
+            <div class="card-body">
+              <div class="toolbar">
+                <div class="form-group">
+                  <label class="form-label" for="adminNotifUnreadFilter">View</label>
+                  <select class="form-control" id="adminNotifUnreadFilter">
+                    <option value="">All Notifications</option>
+                    <option value="true">Unread Only</option>
+                  </select>
+                </div>
+                <button type="button" id="filterAdminNotifBtn" class="btn btn-secondary">Refresh</button>
+              </div>
+
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Message</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adminNotificationsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section: Settings -->
+        <section id="section-settings" class="dashboard-section hidden">
+          <div class="charts-grid">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Attendance Policy</h2>
+                <span class="badge badge-primary">Read-Only</span>
+              </div>
+              <div class="card-body">
+                <div class="form-group mb-3">
+                  <label class="form-label" for="policyThresholdDisplay">Minimum Required Attendance (%)</label>
+                  <input
+                    class="form-control"
+                    type="text"
+                    id="policyThresholdDisplay"
+                    value="75%"
+                    readonly
+                    disabled
+                  />
+                  <span class="text-sm text-muted">
+                    Present and Late sessions count toward attended classes. Students below this fixed 75% threshold are flagged across Admin reports and Faculty defaulter lists.
+                  </span>
+                </div>
+                <div id="policyOverviewStats" class="stats-grid" style="margin-bottom: 0;"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Account &amp; Security</h2>
+              </div>
+              <div class="card-body">
+                <div id="adminAccountDetails" class="form-grid mb-4"></div>
+                <button type="button" id="settingsChangePasswordBtn" class="btn btn-primary">Change Password</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Recent Attendance Audit Logs</h2>
+              <button type="button" id="refreshAuditLogsBtn" class="btn btn-secondary btn-sm">Refresh</button>
+            </div>
+            <div class="card-body">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Student</th>
+                      <th>Course</th>
+                      <th>Session Date</th>
+                      <th>Changed By</th>
+                      <th>Old Status</th>
+                      <th>New Status</th>
+                      <th>Changed Date</th>
+                    </tr>
+                  </thead>
+                  <tbody id="auditLogsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Enrollment Management Modal -->
+  <div id="enrollmentModal" class="modal-backdrop hidden">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 class="card-title" id="enrollmentModalTitle">Manage Enrollments</h3>
+        <button type="button" class="btn btn-secondary btn-sm" id="closeEnrollmentModalBtn">Close</button>
+      </div>
+      <div class="modal-body">
+        <div id="enrollmentModalAlert" class="alert hidden"></div>
+
+        <form id="singleEnrollForm" class="toolbar">
+          <div class="form-group" style="flex: 1;">
+            <label class="form-label" for="enrollStudentSelect">Add Student</label>
+            <select class="form-control" id="enrollStudentSelect"></select>
+          </div>
+          <button type="submit" class="btn btn-secondary">Enroll Selected</button>
+        </form>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Roll No</th>
+                <th>Name</th>
+                <th>Department</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="enrolledStudentsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Faculty Assignment Modal -->
+  <div id="facultyModal" class="modal-backdrop hidden">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 class="card-title" id="facultyModalTitle">Manage Course Faculty</h3>
+        <button type="button" class="btn btn-secondary btn-sm" id="closeFacultyModalBtn">Close</button>
+      </div>
+      <div class="modal-body">
+        <div id="facultyModalAlert" class="alert hidden"></div>
+
+        <form id="assignFacultyForm" class="toolbar">
+          <div class="form-group" style="flex: 1;">
+            <label class="form-label" for="assignFacultySelect">Assign Faculty Member</label>
+            <select class="form-control" id="assignFacultySelect"></select>
+          </div>
+          <button type="submit" class="btn btn-secondary">Assign Selected</button>
+        </form>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Employee ID</th>
+                <th>Name</th>
+                <th>Department</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="assignedFacultyBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Change Password Modal -->
+  <div id="passwordModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="card-title">Change Password</h3>
+        <button type="button" class="btn btn-secondary btn-sm" data-close-password-modal>Close</button>
+      </div>
+      <form id="changePasswordForm">
+        <div class="modal-body">
+          <div id="passwordModalAlert" class="alert hidden"></div>
+          <div class="form-group mb-3">
+            <label class="form-label" for="currentPassword">Current Password</label>
+            <input class="form-control" type="password" id="currentPassword" name="currentPassword" required />
+          </div>
+          <div class="form-group mb-3">
+            <label class="form-label" for="newPassword">New Password (min 8 chars)</label>
+            <input class="form-control" type="password" id="newPassword" name="newPassword" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="confirmPassword">Confirm New Password</label>
+            <input class="form-control" type="password" id="confirmPassword" name="confirmPassword" required />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-password-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary">Update Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/utils.js"></script>
+  <script src="/js/charts.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>
