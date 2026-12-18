@@ -42,7 +42,7 @@ async function startServer() {
     await testConnection();
     console.log(`Connected to MySQL database "${env.db.database}" at ${env.db.host}:${env.db.port}`);
 
-    server = app.listen(env.port, () => {
+   server = app.listen(env.port, '0.0.0.0', () => {
       console.log(`Smart Attendance Dashboard running at http://localhost:${env.port}`);
     });
 
