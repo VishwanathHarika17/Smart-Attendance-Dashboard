@@ -23,9 +23,10 @@ if (isLocalDevelopment) {
   poolConfig.allowPublicKeyRetrieval = true;
 }
 
-if (env.isProduction) {
+if (!isLocalDevelopment) {
   poolConfig.ssl = {
     rejectUnauthorized: true,
+    minVersion: 'TLSv1.2',
   };
 }
 
