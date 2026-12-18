@@ -108,7 +108,7 @@ const getOverview = asyncHandler(async (_req, res) => {
     FROM attendance a
     JOIN courses c ON c.id = a.course_id
     JOIN users fu ON fu.id = a.faculty_id
-    GROUP BY a.course_id, a.attendance_date, a.faculty_id
+    GROUP BY a.course_id, a.attendance_date, a.faculty_id, c.course_code, c.course_name, fu.full_name
     ORDER BY a.attendance_date DESC, a.course_id ASC
     LIMIT 8
   `);

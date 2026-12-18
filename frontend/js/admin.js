@@ -126,6 +126,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     populateDepartmentSelects();
     populateCourseSelect();
     renderDepartmentDirectory();
+    renderSettingsReferenceSummary();
 
     if (errors.length > 0) {
       Utils.showAlert('globalAlert', errors.join(' | '), 'error');
@@ -1176,6 +1177,119 @@ document.addEventListener('DOMContentLoaded', async () => {
     `;
   }
 
+  function renderSettingsReferenceSummary() {
+    const departmentsBody = document.getElementById('settingsDepartmentsBody');
+    const usersContainer = document.getElementById('settingsUserSummary');
+    const semestersBody = document.getElementById('settingsSemestersBody');
+
+    const users = state.users || [];
+    const courses = state.courses || [];
+
+    const isActive = (user) =>
+      user.isActive !== false &&
+      user.isActive !== 0 &&
+      user.isActive !== '0';
+
+    // Department Overview
+    if (departmentsBody) {
+      if (!state.departmentsLoaded || !state.usersLoaded || !state.coursesLoaded) {
+        departmentsBody.innerHTML =
+          '<tr><td colspan="4" class="empty-state">Department data unavailable.</td></tr>';
+      } else {
+        const departments = state.departments.map((department) => {
+          const departmentUsers = users.filter(
+            (user) =>
+              String(user.department || '').toLowerCase() === department.toLowerCase()
+          );
+
+          return {
+            name: department,
+            students: departmentUsers.filter((user) => user.role === 'student').length,
+            faculty: departmentUsers.filter((user) => user.role === 'faculty').length,
+            courses: courses.filter(
+              (course) =>
+                String(course.department || '').toLowerCase() === department.toLowerCase()
+            ).length,
+          };
+        });
+
+        departmentsBody.innerHTML = departments.length
+          ? departments.map((department) => `
+            <tr>
+              <td><strong>${Utils.escapeHtml(department.name)}</strong></td>
+              <td>${department.students}</td>
+              <td>${department.faculty}</td>
+              <td>${department.courses}</td>
+            </tr>
+          `).join('')
+          : '<tr><td colspan="4" class="empty-state">No departments available.</td></tr>';
+      }
+    }
+
+    // User Overview
+    if (usersContainer) {
+      if (!state.usersLoaded) {
+        usersContainer.innerHTML =
+          '<div class="empty-state">User data unavailable.</div>';
+      } else {
+        const roles = ['student', 'faculty', 'admin'];
+
+        usersContainer.innerHTML = roles.map((role) => {
+          const roleUsers = users.filter((user) => user.role === role);
+          const activeCount = roleUsers.filter(isActive).length;
+          const inactiveCount = roleUsers.length - activeCount;
+
+          return `
+          <div class="stat-card">
+            <div class="stat-label">${role.charAt(0).toUpperCase() + role.slice(1)}</div>
+            <div class="stat-value">${roleUsers.length}</div>
+            <div class="text-sm text-muted">
+              Active: ${activeCount} | Inactive: ${inactiveCount}
+            </div>
+          </div>
+        `;
+        }).join('');
+      }
+    }
+
+    // Semester Overview
+    if (semestersBody) {
+      if (!state.coursesLoaded) {
+        semestersBody.innerHTML =
+          '<tr><td colspan="3" class="empty-state">Course data unavailable.</td></tr>';
+      } else {
+        const semesters = [...new Set(
+          courses
+            .map((course) => course.semester)
+            .filter((semester) => semester !== null && semester !== undefined && semester !== '')
+        )].sort((a, b) => Number(a) - Number(b));
+
+        semestersBody.innerHTML = semesters.length
+          ? semesters.map((semester) => {
+            const semesterCourses = courses.filter(
+              (course) => String(course.semester) === String(semester)
+            );
+
+            const departments = [...new Set(
+              semesterCourses
+                .map((course) => course.department)
+                .filter(Boolean)
+            )];
+
+            return `
+              <tr>
+                <td><strong>Semester ${Utils.escapeHtml(String(semester))}</strong></td>
+                <td>${departments.map((department) => Utils.escapeHtml(department)).join(', ') || 'N/A'}</td>
+                <td>${semesterCourses.length}</td>
+              </tr>
+            `;
+          }).join('')
+          : '<tr><td colspan="3" class="empty-state">No semester data available.</td></tr>';
+      }
+    }
+  }
+
+
   async function loadPolicySummary() {
     const thresholdInput = document.getElementById('policyThresholdDisplay');
     const statsContainer = document.getElementById('policyOverviewStats');
@@ -1244,6 +1358,13 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   async function loadSettings() {
     renderAdminAccountDetails();
-    await Promise.all([loadPolicySummary(), loadAuditLogs()]);
+
+    await Promise.all([
+      refreshReferenceData(),
+      loadPolicySummary(),
+      loadAuditLogs()
+    ]);
+
+    renderSettingsReferenceSummary();
   }
 });

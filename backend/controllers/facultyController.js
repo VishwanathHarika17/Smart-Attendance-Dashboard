@@ -185,7 +185,7 @@ const getOverview = asyncHandler(async (req, res) => {
     JOIN courses c ON c.id = a.course_id
     JOIN faculty_courses fc ON fc.course_id = c.id
     WHERE fc.faculty_id = ?
-    GROUP BY a.course_id, a.attendance_date
+    GROUP BY a.course_id, a.attendance_date, c.course_code, c.course_name
     ORDER BY a.attendance_date DESC, a.course_id ASC
     LIMIT 8
   `,
@@ -409,7 +409,7 @@ const listSessions = asyncHandler(async (req, res) => {
     JOIN courses c ON c.id = a.course_id
     JOIN faculty_courses fc ON fc.course_id = c.id
     WHERE ${conditions.join(' AND ')}
-    GROUP BY a.course_id, a.attendance_date
+    GROUP BY a.course_id, a.attendance_date, c.course_code, c.course_name
     ORDER BY a.attendance_date DESC, c.course_code ASC
   `,
     params

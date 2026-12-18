@@ -576,6 +576,71 @@
             </div>
           </div>
 
+            <!-- Dynamic Department, User and Semester Overview -->
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Department Overview</h2>
+                <span class="badge badge-primary">Live Data</span>
+              </div>
+              <div class="card-body">
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Department</th>
+                        <th>Students</th>
+                        <th>Faculty</th>
+                        <th>Courses</th>
+                      </tr>
+                    </thead>
+                    <tbody id="settingsDepartmentsBody">
+                      <tr>
+                        <td colspan="4" class="empty-state">Loading departments...</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="charts-grid">
+              <div class="card">
+                <div class="card-header">
+                  <h2 class="card-title">User Overview</h2>
+                  <span class="badge badge-primary">Live Data</span>
+                </div>
+                <div class="card-body">
+                  <div id="settingsUserSummary" class="stats-grid"></div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h2 class="card-title">Semester Overview</h2>
+                  <span class="badge badge-primary">Live Data</span>
+                </div>
+                <div class="card-body">
+                  <div class="table-wrap">
+                    <table class="data-table">
+                      <thead>
+                        <tr>
+                          <th>Semester</th>
+                          <th>Departments</th>
+                          <th>Courses</th>
+                        </tr>
+                      </thead>
+                      <tbody id="settingsSemestersBody">
+                        <tr>
+                          <td colspan="3" class="empty-state">Loading semesters...</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+
           <div class="card">
             <div class="card-header">
               <h2 class="card-title">Recent Attendance Audit Logs</h2>
